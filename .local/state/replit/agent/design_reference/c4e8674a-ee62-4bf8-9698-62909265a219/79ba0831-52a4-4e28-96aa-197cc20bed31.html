@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamMachine AI - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    manrope: ['Manrope', 'sans-serif'],
+                    satoshi: ['Satoshi', 'sans-serif'],
+                }
+            },
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Satoshi:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --background: hsl(258 50% 7%);
+            --foreground: hsl(0 0% 98%);
+            --card: hsl(258 40% 12%);
+            --card-foreground: hsl(0 0% 95%);
+            --primary: hsl(18 100% 60%);
+            --primary-foreground: hsl(0 0% 100%);
+            --secondary: hsl(258 50% 15%);
+            --secondary-foreground: hsl(0 0% 90%);
+            --muted: hsl(258 30% 20%);
+            --muted-foreground: hsl(0 0% 70%);
+            --accent: hsl(18 80% 50%);
+            --accent-foreground: hsl(0 0% 100%);
+            --border: hsl(258 30% 25%);
+            --input: hsl(258 40% 18%);
+            --ring: hsl(18 100% 60%);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Satoshi', sans-serif;
+            background: linear-gradient(135deg, #0f0817 0%, #1a0b2e 50%, #2d1b4e 100%);
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .storyboard-frame {
+            aspect-ratio: 16/9;
+            background: linear-gradient(45deg, #2d1b4e, #1a0b2e);
+            border: 2px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .timeline-track {
+            background: linear-gradient(90deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.3) 50%, rgba(255, 107, 53, 0.1) 100%);
+        }
+
+        .upload-zone {
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255, 107, 53, 0.1) 10px,
+                rgba(255, 107, 53, 0.1) 20px
+            );
+        }
+
+        .sidebar-active {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.2), rgba(255, 107, 53, 0.1));
+            border-right: 3px solid var(--primary);
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 107, 53, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.6); }
+        }
+
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+
+        .export-button {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            transition: all 0.3s ease;
+        }
+
+        .export-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 107, 53, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground min-h-screen">
+    <!-- @COMPONENT: DashboardLayout -->
+    <div class="flex h-screen">
+        <!-- @COMPONENT: Sidebar -->
+        <div class="w-64 bg-card border-r border-border flex flex-col">
+            <!-- Logo Section -->
+            <div class="p-6 border-b border-border">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center">
+                        <i class="fas fa-magic text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-manrope font-bold text-xl text-primary">DreamMachine</h1>
+                        <p class="text-muted-foreground text-sm">AI Storyboard Studio</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 p-4 space-y-2">
+                <div class="sidebar-active rounded-lg p-3 cursor-pointer" data-section="dashboard">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-home text-primary"></i>
+                        <span class="font-manrope font-medium">Dashboard</span>
+                    </div>
+                </div>
+                <div class="rounded-lg p-3 cursor-pointer hover:bg-secondary/50 transition-colors" data-section="storyboard">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-film text-muted-foreground"></i>
+                        <span class="font-manrope font-medium text-muted-foreground">Storyboard Generator</span>
+                    </div>
+                </div>
+                <div class="rounded-lg p-3 cursor-pointer hover:bg-secondary/50 transition-colors" data-section="animation">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-play-circle text-muted-foreground"></i>
+                        <span class="font-manrope font-medium text-muted-foreground">Animation Preview</span>
+                    </div>
+                </div>
+                <div class="rounded-lg p-3 cursor-pointer hover:bg-secondary/50 transition-colors" data-section="templates">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-palette text-muted-foreground"></i>
+                        <span class="font-manrope font-medium text-muted-foreground">Templates</span>
+                    </div>
+                </div>
+                <div class="rounded-lg p-3 cursor-pointer hover:bg-secondary/50 transition-colors" data-section="export">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-download text-muted-foreground"></i>
+                        <span class="font-manrope font-medium text-muted-foreground">Export Center</span>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- User Profile -->
+            <div class="p-4 border-t border-border">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center">
+                        <span class="font-manrope font-bold text-white">JD</span>
+                    </div>
+                    <div>
+                        <p class="font-manrope font-medium" data-bind="user.name">John Doe</p>
+                        <p class="text-sm text-muted-foreground">Pro Plan</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="bg-card border-b border-border p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="font-manrope font-bold text-2xl">AI Storyboard Dashboard</h2>
+                        <p class="text-muted-foreground">Transform your scripts into visual stories</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors">
+                            <i class="fas fa-bell text-muted-foreground"></i>
+                        </button>
+                        <button class="export-button px-6 py-2 rounded-lg text-white font-manrope font-medium">
+                            <i class="fas fa-plus mr-2"></i>New Project
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Dashboard Content -->
+            <main class="flex-1 p-6 overflow-y-auto">
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="glass-card rounded-xl p-6 hover-lift">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-muted-foreground text-sm">Total Projects</p>
+                                <p class="font-manrope font-bold text-2xl" data-bind="stats.projects">24</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-folder text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-xl p-6 hover-lift">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-muted-foreground text-sm">Frames Generated</p>
+                                <p class="font-manrope font-bold text-2xl" data-bind="stats.frames">1,247</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-image text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-xl p-6 hover-lift">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-muted-foreground text-sm">AI Processing</p>
+                                <p class="font-manrope font-bold text-2xl text-green-400">Active</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-400/20 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-robot text-green-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-xl p-6 hover-lift">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-muted-foreground text-sm">Export Credits</p>
+                                <p class="font-manrope font-bold text-2xl" data-bind="stats.credits">156</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-download text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Demo Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Script Upload -->
+                    <div class="glass-card rounded-xl p-6">
+                        <h3 class="font-manrope font-bold text-xl mb-4 flex items-center">
+                            <i class="fas fa-upload text-primary mr-3"></i>
+                            Live Storyboard Demo
+                        </h3>
+                        <div class="upload-zone border-2 border-dashed border-primary/50 rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-colors" data-implementation="Implement file upload with drag and drop">
+                            <i class="fas fa-file-alt text-primary text-3xl mb-4"></i>
+                            <p class="font-manrope font-medium text-lg mb-2">Drop your script here</p>
+                            <p class="text-muted-foreground">Supports .txt, .pdf, .docx files</p>
+                            <button class="mt-4 px-6 py-2 bg-primary text-white rounded-lg font-manrope font-medium hover:bg-primary/80 transition-colors">
+                                Browse Files
+                            </button>
+                        </div>
+                        
+                        <!-- Processing Status -->
+                        <div class="mt-4 hidden" id="processing-status" data-implementation="Show when file is uploaded">
+                            <div class="bg-secondary/50 rounded-lg p-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-4 h-4 bg-primary rounded-full pulse-glow"></div>
+                                    <span class="font-manrope font-medium">AI Processing Script...</span>
+                                </div>
+                                <div class="mt-2 bg-secondary rounded-full h-2">
+                                    <div class="bg-gradient-to-r from-primary to-accent h-2 rounded-full w-3/4 transition-all duration-1000"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Template Selector -->
+                    <div class="glass-card rounded-xl p-6">
+                        <h3 class="font-manrope font-bold text-xl mb-4 flex items-center">
+                            <i class="fas fa-palette text-primary mr-3"></i>
+                            Visual Style Templates
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="template-card bg-secondary/50 rounded-lg p-4 cursor-pointer border border-primary hover:bg-secondary transition-colors" data-template="cinematic">
+                                <!-- A cinematic movie scene with dramatic lighting and wide angle composition -->
+                                <img src="https://pixabay.com/get/gb14da7fada7e5bc895cb2153b71d5e9d39315c118886764423570377ce8a703c9a993cda48f597d71dfc18a37f0e12b7f1ea1bc9b4a6c4b7bd76b377d0efbe2d_1280.jpg" alt="Cinematic style template" class="w-full h-16 object-cover rounded mb-2" />
+                                <p class="font-manrope font-medium text-sm">Cinematic</p>
+                            </div>
+                            <div class="template-card bg-secondary/50 rounded-lg p-4 cursor-pointer hover:bg-secondary transition-colors" data-template="cartoon">
+                                <!-- A colorful cartoon animation style illustration with bright colors -->
+                                <img src="https://pixabay.com/get/gb0fc3ec89f860e7934f129b995bb365c39ca850f14842bea68722545b6519ba961784f0d831c0e78999ca07745e105e3f7bad5040fb994f72e301089a174eadb_1280.jpg" alt="Cartoon style template" class="w-full h-16 object-cover rounded mb-2" />
+                                <p class="font-manrope font-medium text-sm">Cartoon</p>
+                            </div>
+                            <div class="template-card bg-secondary/50 rounded-lg p-4 cursor-pointer hover:bg-secondary transition-colors" data-template="sketch">
+                                <!-- A hand-drawn sketch or pencil drawing with artistic line work -->
+                                <img src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=200&h=120" alt="Sketch style template" class="w-full h-16 object-cover rounded mb-2" />
+                                <p class="font-manrope font-medium text-sm">Sketch</p>
+                            </div>
+                            <div class="template-card bg-secondary/50 rounded-lg p-4 cursor-pointer hover:bg-secondary transition-colors" data-template="modern">
+                                <!-- A modern digital art style with clean geometric shapes and gradients -->
+                                <img src="https://images.unsplash.com/photo-1558655146-9f40138edfeb?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=200&h=120" alt="Modern style template" class="w-full h-16 object-cover rounded mb-2" />
+                                <p class="font-manrope font-medium text-sm">Modern</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generated Storyboard -->
+                <div class="glass-card rounded-xl p-6 mb-8">
+                    <h3 class="font-manrope font-bold text-xl mb-4 flex items-center justify-between">
+                        <span class="flex items-center">
+                            <i class="fas fa-film text-primary mr-3"></i>
+                            AI-Generated Storyboard
+                        </span>
+                        <div class="flex items-center space-x-2">
+                            <button class="px-4 py-2 bg-secondary rounded-lg text-sm font-manrope hover:bg-secondary/80 transition-colors">
+                                <i class="fas fa-refresh mr-2"></i>Regenerate
+                            </button>
+                            <button class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-manrope hover:bg-primary/80 transition-colors">
+                                <i class="fas fa-edit mr-2"></i>Edit
+                            </button>
+                        </div>
+                    </h3>
+                    
+                    <!-- @MAP: storyboardFrames.map(frame => ( -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="storyboard-frame rounded-lg p-4 hover-lift cursor-pointer" data-mock="true" data-frame="1">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-manrope font-medium text-primary">Scene 1</span>
+                                <span class="text-xs text-muted-foreground">0:00 - 0:03</span>
+                            </div>
+                            <!-- A wide establishing shot of a futuristic cityscape at sunset -->
+                            <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=225" alt="Establishing shot of futuristic city" class="w-full h-32 object-cover rounded mb-2" />
+                            <p class="text-sm text-muted-foreground" data-mock="true">Wide shot: Hero walks through the city</p>
+                        </div>
+                        
+                        <div class="storyboard-frame rounded-lg p-4 hover-lift cursor-pointer" data-mock="true" data-frame="2">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-manrope font-medium text-primary">Scene 2</span>
+                                <span class="text-xs text-muted-foreground">0:03 - 0:06</span>
+                            </div>
+                            <!-- A close-up portrait shot of a person's face with dramatic lighting -->
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=225" alt="Close-up dramatic portrait" class="w-full h-32 object-cover rounded mb-2" />
+                            <p class="text-sm text-muted-foreground" data-mock="true">Close-up: Hero's determined expression</p>
+                        </div>
+                        
+                        <div class="storyboard-frame rounded-lg p-4 hover-lift cursor-pointer" data-mock="true" data-frame="3">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-manrope font-medium text-primary">Scene 3</span>
+                                <span class="text-xs text-muted-foreground">0:06 - 0:09</span>
+                            </div>
+                            <!-- An action scene with dynamic movement and energy -->
+                            <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=225" alt="Dynamic action scene" class="w-full h-32 object-cover rounded mb-2" />
+                            <p class="text-sm text-muted-foreground" data-mock="true">Action: Hero leaps across buildings</p>
+                        </div>
+                        
+                        <div class="storyboard-frame rounded-lg p-4 hover-lift cursor-pointer" data-mock="true" data-frame="4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-manrope font-medium text-primary">Scene 4</span>
+                                <span class="text-xs text-muted-foreground">0:09 - 0:12</span>
+                            </div>
+                            <!-- An interior scene with atmospheric lighting and mood -->
+                            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=225" alt="Atmospheric interior scene" class="w-full h-32 object-cover rounded mb-2" />
+                            <p class="text-sm text-muted-foreground" data-mock="true">Interior: Meeting in secret hideout</p>
+                        </div>
+                        
+                        <div class="storyboard-frame rounded-lg p-4 hover-lift cursor-pointer" data-mock="true" data-frame="5">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-manrope font-medium text-primary">Scene 5</span>
+                                <span class="text-xs text-muted-foreground">0:12 - 0:15</span>
+                            </div>
+                            <!-- A dramatic confrontation scene with tension -->
+                            <img src="https://pixabay.com/get/g4ab63bc30661a0a1731e1f6d9c4d8ceaa52ad2172f57439cd282e0f9b1ac7139d309d6608af0a9010dc4321e0f7bf1823ac87d25ef6751774d1c82cb5668f24c_1280.jpg" alt="Dramatic confrontation scene" class="w-full h-32 object-cover rounded mb-2" />
+                            <p class="text-sm text-muted-foreground" data-mock="true">Confrontation: Face-off with villain</p>
+                        </div>
+                        
+                        <div class="storyboard-frame rounded-lg p-4 hover-lift cursor-pointer" data-mock="true" data-frame="6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-manrope font-medium text-primary">Scene 6</span>
+                                <span class="text-xs text-muted-foreground">0:15 - 0:18</span>
+                            </div>
+                            <!-- A resolution scene with hope and victory -->
+                            <img src="https://pixabay.com/get/g9b5ec5952eede1f7a29a9ba44ad3653858446e58331ca75b7edf90493a1024d1330e8f9a6280e191a1665c7b2cefaf34c4138e98ec466de1afd8978a380ace2f_1280.jpg" alt="Hopeful resolution scene" class="w-full h-32 object-cover rounded mb-2" />
+                            <p class="text-sm text-muted-foreground" data-mock="true">Resolution: Victory celebration</p>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Animation Preview & Timeline -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Animation Preview Player -->
+                    <div class="lg:col-span-2 glass-card rounded-xl p-6">
+                        <h3 class="font-manrope font-bold text-xl mb-4 flex items-center">
+                            <i class="fas fa-play text-primary mr-3"></i>
+                            Rough Animation Preview
+                        </h3>
+                        
+                        <!-- Video Player Area -->
+                        <div class="bg-black rounded-lg aspect-video mb-4 relative overflow-hidden">
+                            <!-- Animated storyboard sequence with cinematic transitions -->
+                            <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=450" alt="Animation preview frame" class="w-full h-full object-cover" />
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <button class="w-16 h-16 bg-primary/80 rounded-full flex items-center justify-center hover:bg-primary transition-colors" data-implementation="Control animation playback">
+                                    <i class="fas fa-play text-white text-xl ml-1"></i>
+                                </button>
+                            </div>
+                            <!-- Progress overlay -->
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
+                                <div class="flex items-center space-x-4 text-white">
+                                    <span class="text-sm font-mono">00:05</span>
+                                    <div class="flex-1 bg-white/20 rounded-full h-1">
+                                        <div class="bg-primary h-1 rounded-full w-1/3"></div>
+                                    </div>
+                                    <span class="text-sm font-mono">00:18</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Player Controls -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <button class="p-2 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors">
+                                    <i class="fas fa-step-backward text-muted-foreground"></i>
+                                </button>
+                                <button class="p-2 rounded-lg bg-primary hover:bg-primary/80 transition-colors">
+                                    <i class="fas fa-play text-white"></i>
+                                </button>
+                                <button class="p-2 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors">
+                                    <i class="fas fa-step-forward text-muted-foreground"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm text-muted-foreground">Speed:</span>
+                                <select class="bg-secondary rounded px-3 py-1 text-sm font-manrope">
+                                    <option>0.5x</option>
+                                    <option selected>1.0x</option>
+                                    <option>1.5x</option>
+                                    <option>2.0x</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Export Controls -->
+                    <div class="glass-card rounded-xl p-6">
+                        <h3 class="font-manrope font-bold text-xl mb-4 flex items-center">
+                            <i class="fas fa-download text-primary mr-3"></i>
+                            Export Preview
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-manrope font-medium mb-2">Format</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="format" value="pdf" class="text-primary">
+                                        <span class="text-sm">PDF Storyboard</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="format" value="gif" class="text-primary" checked>
+                                        <span class="text-sm">Animated GIF</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="format" value="mp4" class="text-primary">
+                                        <span class="text-sm">MP4 Video</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-manrope font-medium mb-2">Quality</label>
+                                <div class="relative">
+                                    <input type="range" min="1" max="5" value="3" class="w-full h-2 bg-secondary rounded-lg appearance-none cursor-pointer">
+                                    <div class="flex justify-between text-xs text-muted-foreground mt-1">
+                                        <span>Low</span>
+                                        <span>High</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-manrope font-medium mb-2">Resolution</label>
+                                <select class="w-full bg-secondary rounded-lg px-3 py-2 text-sm font-manrope">
+                                    <option>720p (HD)</option>
+                                    <option selected>1080p (Full HD)</option>
+                                    <option>4K (Ultra HD)</option>
+                                </select>
+                            </div>
+                            
+                            <button class="export-button w-full py-3 rounded-lg text-white font-manrope font-medium" data-implementation="Handle export process">
+                                <i class="fas fa-download mr-2"></i>
+                                Export Animation
+                            </button>
+                            
+                            <div class="text-center">
+                                <p class="text-xs text-muted-foreground">Estimated size: ~2.5 MB</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Timeline -->
+                <div class="glass-card rounded-xl p-6 mt-6">
+                    <h3 class="font-manrope font-bold text-xl mb-4 flex items-center justify-between">
+                        <span class="flex items-center">
+                            <i class="fas fa-timeline text-primary mr-3"></i>
+                            AI Scene Timeline
+                        </span>
+                        <button class="px-4 py-2 bg-secondary rounded-lg text-sm font-manrope hover:bg-secondary/80 transition-colors">
+                            <i class="fas fa-expand mr-2"></i>Full Screen
+                        </button>
+                    </h3>
+                    
+                    <!-- Timeline Track -->
+                    <div class="relative">
+                        <div class="timeline-track h-20 rounded-lg mb-4 relative overflow-hidden">
+                            <!-- @MAP: timelineScenes.map(scene => ( -->
+                            <div class="absolute top-2 left-0 w-16 h-16 bg-secondary rounded border-2 border-primary cursor-pointer hover:scale-105 transition-transform" data-scene="1" data-time="0:00">
+                                <div class="p-1">
+                                    <!-- Scene 1 thumbnail representing establishing shot -->
+                                    <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=60&h=40" alt="Scene 1 thumbnail" class="w-full h-8 object-cover rounded-sm" />
+                                    <p class="text-xs text-center mt-1">S1</p>
+                                </div>
+                            </div>
+                            
+                            <div class="absolute top-2 left-20 w-16 h-16 bg-secondary rounded border border-border cursor-pointer hover:scale-105 transition-transform" data-scene="2" data-time="0:03">
+                                <div class="p-1">
+                                    <!-- Scene 2 thumbnail representing close-up shot -->
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=60&h=40" alt="Scene 2 thumbnail" class="w-full h-8 object-cover rounded-sm" />
+                                    <p class="text-xs text-center mt-1">S2</p>
+                                </div>
+                            </div>
+                            
+                            <div class="absolute top-2 left-40 w-16 h-16 bg-secondary rounded border border-border cursor-pointer hover:scale-105 transition-transform" data-scene="3" data-time="0:06">
+                                <div class="p-1">
+                                    <!-- Scene 3 thumbnail representing action sequence -->
+                                    <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=60&h=40" alt="Scene 3 thumbnail" class="w-full h-8 object-cover rounded-sm" />
+                                    <p class="text-xs text-center mt-1">S3</p>
+                                </div>
+                            </div>
+                            
+                            <div class="absolute top-2 left-60 w-16 h-16 bg-secondary rounded border border-border cursor-pointer hover:scale-105 transition-transform" data-scene="4" data-time="0:09">
+                                <div class="p-1">
+                                    <!-- Scene 4 thumbnail representing interior scene -->
+                                    <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=60&h=40" alt="Scene 4 thumbnail" class="w-full h-8 object-cover rounded-sm" />
+                                    <p class="text-xs text-center mt-1">S4</p>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                            
+                            <!-- Playhead -->
+                            <div class="absolute top-0 bottom-0 w-0.5 bg-primary left-8" id="playhead">
+                                <div class="w-3 h-3 bg-primary rounded-full -translate-x-1/2 -translate-y-1"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Time Markers -->
+                        <div class="flex justify-between text-xs text-muted-foreground">
+                            <span>0:00</span>
+                            <span>0:05</span>
+                            <span>0:10</span>
+                            <span>0:15</span>
+                            <span>0:18</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Scene Details -->
+                    <div class="mt-4 bg-secondary/30 rounded-lg p-4" data-implementation="Update based on selected scene">
+                        <h4 class="font-manrope font-semibold mb-2">Scene 1: Establishing Shot</h4>
+                        <p class="text-sm text-muted-foreground mb-2" data-mock="true">Wide shot of the hero walking through a futuristic cityscape at sunset. Camera pans slowly to follow movement.</p>
+                        <div class="flex items-center space-x-4 text-xs">
+                            <span class="bg-primary/20 px-2 py-1 rounded">Duration: 3s</span>
+                            <span class="bg-secondary px-2 py-1 rounded">Wide Shot</span>
+                            <span class="bg-secondary px-2 py-1 rounded">Exterior</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+    <!-- @END_COMPONENT: DashboardLayout -->
+
+    <script>
+        (function() {
+            // TODO: Implement business logic, API calls, or state management
+            
+            // Mock sidebar navigation
+            const sidebarItems = document.querySelectorAll('[data-section]');
+            sidebarItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // Remove active class from all items
+                    sidebarItems.forEach(i => i.classList.remove('sidebar-active'));
+                    // Add active class to clicked item
+                    this.classList.add('sidebar-active');
+                    
+                    // Update text colors
+                    sidebarItems.forEach(i => {
+                        const icon = i.querySelector('i');
+                        const span = i.querySelector('span');
+                        if (i === this) {
+                            icon.classList.remove('text-muted-foreground');
+                            icon.classList.add('text-primary');
+                            span.classList.remove('text-muted-foreground');
+                            span.classList.add('text-foreground');
+                        } else {
+                            icon.classList.add('text-muted-foreground');
+                            icon.classList.remove('text-primary');
+                            span.classList.add('text-muted-foreground');
+                            span.classList.remove('text-foreground');
+                        }
+                    });
+                });
+            });
+
+            // Mock template selection
+            const templates = document.querySelectorAll('.template-card');
+            templates.forEach(template => {
+                template.addEventListener('click', function() {
+                    templates.forEach(t => t.classList.remove('border-primary'));
+                    this.classList.add('border-primary');
+                });
+            });
+
+            // Mock storyboard frame interaction
+            const frames = document.querySelectorAll('[data-frame]');
+            frames.forEach(frame => {
+                frame.addEventListener('click', function() {
+                    const frameNumber = this.dataset.frame;
+                    console.log(`Selected frame: ${frameNumber}`);
+                    // TODO: Update preview player and timeline
+                });
+            });
+
+            // Mock timeline scene interaction
+            const timelineScenes = document.querySelectorAll('[data-scene]');
+            timelineScenes.forEach(scene => {
+                scene.addEventListener('click', function() {
+                    // Update playhead position
+                    const playhead = document.getElementById('playhead');
+                    const sceneRect = this.getBoundingClientRect();
+                    const timelineRect = this.parentElement.getBoundingClientRect();
+                    const position = sceneRect.left - timelineRect.left + sceneRect.width / 2;
+                    playhead.style.left = position + 'px';
+                    
+                    // Highlight selected scene
+                    timelineScenes.forEach(s => s.classList.remove('border-primary'));
+                    this.classList.add('border-primary');
+                });
+            });
+
+            // Mock file upload interaction
+            const uploadZone = document.querySelector('.upload-zone');
+            if (uploadZone) {
+                uploadZone.addEventListener('click', function() {
+                    // Mock file selection
+                    const processingStatus = document.getElementById('processing-status');
+                    if (processingStatus) {
+                        processingStatus.classList.remove('hidden');
+                        
+                        // Simulate processing progress
+                        setTimeout(() => {
+                            processingStatus.classList.add('hidden');
+                            console.log('Processing complete - would show generated storyboard');
+                        }, 3000);
+                    }
+                });
+                
+                // Drag and drop visual feedback
+                uploadZone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('border-primary');
+                });
+                
+                uploadZone.addEventListener('dragleave', function() {
+                    this.classList.remove('border-primary');
+                });
+            }
+
+            // Mock export functionality
+            const exportButton = document.querySelector('.export-button[data-implementation]');
+            if (exportButton) {
+                exportButton.addEventListener('click', function() {
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Exporting...';
+                    this.disabled = true;
+                    
+                    setTimeout(() => {
+                        this.innerHTML = '<i class="fas fa-check mr-2"></i>Export Complete';
+                        setTimeout(() => {
+                            this.innerHTML = '<i class="fas fa-download mr-2"></i>Export Animation';
+                            this.disabled = false;
+                        }, 2000);
+                    }, 3000);
+                });
+            }
+
+            // Mock animation player controls
+            const playButton = document.querySelector('[data-implementation="Control animation playback"]');
+            if (playButton) {
+                let isPlaying = false;
+                playButton.addEventListener('click', function() {
+                    const icon = this.querySelector('i');
+                    if (!isPlaying) {
+                        icon.classList.remove('fa-play');
+                        icon.classList.add('fa-pause');
+                        isPlaying = true;
+                        console.log('Animation playing');
+                    } else {
+                        icon.classList.remove('fa-pause');
+                        icon.classList.add('fa-play');
+                        isPlaying = false;
+                        console.log('Animation paused');
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

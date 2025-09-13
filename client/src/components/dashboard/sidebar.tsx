@@ -17,15 +17,16 @@ export default function Sidebar({ activeSection, onSectionChange }: SidebarProps
   return (
     <div className="w-64 bg-card border-r border-border flex flex-col">
       {/* Logo Section */}
-      <div className="p-6 border-b border-border">
+      <div className="border-b border-border">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center">
-            <Film className="text-white text-lg" />
-          </div>
           <div>
+            <img src="../images/logo.png" alt="DreamMachine AI Logo" className="h-28 w-40" />
+          
+          </div>
+          {/* <div>
             <h1 className="font-manrope font-bold text-xl text-primary">DreamMachine</h1>
             <p className="text-muted-foreground text-sm">AI Storyboard Studio</p>
-          </div>
+          </div> */}
         </div>
       </div>
 
